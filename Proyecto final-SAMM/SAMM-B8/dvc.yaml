@@ -1,0 +1,29 @@
+# Pipeline de SAMM para DVC.
+# El entrenamiento completo vive en el notebook; DVC lo vuelve a ejecutar solo si
+# cambian el notebook, el código compartido, el etiquetado propio o los parámetros.
+stages:
+  pipeline:
+    cmd: jupyter nbconvert --to notebook --execute --inplace notebooks/SAMM_Pipeline_B8_v2.ipynb
+    deps:
+      - notebooks/SAMM_Pipeline_B8_v2.ipynb
+      - src/samm_core.py
+      - config/artistas_genero.csv
+    params:
+      - config/params.yaml:
+          - SR
+          - SEG_S
+          - N_MELS
+          - IMG
+          - LR_SCRATCH
+          - LR_FE
+          - LR_FT
+          - CAPAS_FT
+          - TS_VENTANA
+          - HUBERT_LR
+          - BERT_LR
+          - BERT_MAXLEN
+    outs:
+      - models
+    metrics:
+      - reports/metricas.json:
+          cache: false
